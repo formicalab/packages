@@ -7,12 +7,12 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=flab-ui
-PKG_VERSION:=0.1.26
+PKG_VERSION:=0.2.3
 PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/formicalab/flab-ui/tar.gz/v$(PKG_VERSION)?
-PKG_HASH:=f7846c155f89be6ef3410a53851adaf54369cf87142964332c3420dc4125cca4
+PKG_HASH:=74d90f494b11b38cb4b355fad57892f15aaff13a1a7e2ebf7e73465a36e0fcc9
 
 PKG_MAINTAINER:=Marcello Formica <formicalab@live.it>
 PKG_LICENSE:=MIT
@@ -225,10 +225,7 @@ define Package/flab-ui-base/install
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/www/js/pages/index.js $(1)/www/flab/js/pages/
 	$(CP) $(PKG_BUILD_DIR)/www/js/pages/overview/. $(1)/www/flab/js/pages/overview/
 	$(CP) $(PKG_BUILD_DIR)/www/js/pages/settings/. $(1)/www/flab/js/pages/settings/
-	$(INSTALL_DATA) $(PKG_BUILD_DIR)/www/css/base.css \
-		$(PKG_BUILD_DIR)/www/css/forms.css $(PKG_BUILD_DIR)/www/css/drawer.css \
-		$(PKG_BUILD_DIR)/www/css/overview.css $(PKG_BUILD_DIR)/www/css/settings.css \
-		$(PKG_BUILD_DIR)/www/css/routing.css $(1)/www/flab/css/
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/www/css/app.css $(1)/www/flab/css/
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/www/vendor/* $(1)/www/flab/vendor/
 	$(INSTALL_DIR) $(1)/usr/share/rpcd/ucode $(1)/usr/share/ucode/flab \
 		$(1)/usr/share/rpcd/acl.d
@@ -243,10 +240,9 @@ define Package/flab-ui-base/install
 endef
 
 define Install/FlabFrontend
-	$(INSTALL_DIR) $(1)/www/flab/js/pages $(1)/www/flab/css $(1)/www/flab/modules
+	$(INSTALL_DIR) $(1)/www/flab/js/pages $(1)/www/flab/modules
 	$(CP) $(foreach d,$(2),$(PKG_BUILD_DIR)/www/js/pages/$(d)) $(1)/www/flab/js/pages/
-	$(INSTALL_DATA) $(foreach f,$(3),$(PKG_BUILD_DIR)/www/css/$(f)) $(1)/www/flab/css/
-	$(INSTALL_DATA) $(PKG_BUILD_DIR)/www/modules/$(4).json $(1)/www/flab/modules/
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/www/modules/$(3).json $(1)/www/flab/modules/
 endef
 
 define Install/FlabBackend
@@ -256,63 +252,63 @@ define Install/FlabBackend
 endef
 
 define Package/flab-ui-mod-network/install
-	$(call Install/FlabFrontend,$(1),network interfaces connected,network.css connected.css netedit.css board.css,network)
+	$(call Install/FlabFrontend,$(1),network interfaces connected,network)
 	$(call Install/FlabBackend,$(1),network,network vlan)
 endef
 
 define Package/flab-ui-mod-wireless/install
-	$(call Install/FlabFrontend,$(1),radios wifi,radios.css wifi.css,wireless)
+	$(call Install/FlabFrontend,$(1),radios wifi,wireless)
 	$(call Install/FlabBackend,$(1),radio wifi mesh,radio wifi mesh)
 endef
 
 define Package/flab-ui-mod-firewall/install
-	$(call Install/FlabFrontend,$(1),firewall,firewall.css,firewall)
+	$(call Install/FlabFrontend,$(1),firewall,firewall)
 	$(call Install/FlabBackend,$(1),firewall,firewall)
 endef
 
 define Package/flab-ui-mod-vpn/install
-	$(call Install/FlabFrontend,$(1),ipsec wireguard,ipsec.css wireguard.css,vpn)
+	$(call Install/FlabFrontend,$(1),ipsec wireguard,vpn)
 	$(call Install/FlabBackend,$(1),ipsec wireguard,ipsec wireguard)
 endef
 
 define Package/flab-ui-mod-dhcp/install
-	$(call Install/FlabFrontend,$(1),dhcp,dhcp.css,dhcp)
+	$(call Install/FlabFrontend,$(1),dhcp,dhcp)
 	$(INSTALL_DIR) $(1)/usr/share/rpcd/acl.d
 	$(INSTALL_DATA) ./files/usr/share/rpcd/acl.d/flab-dhcp.json $(1)/usr/share/rpcd/acl.d/
 endef
 
 define Package/flab-ui-mod-dns/install
-	$(call Install/FlabFrontend,$(1),dns ddns,dns.css ddns.css,dns)
+	$(call Install/FlabFrontend,$(1),dns ddns,dns)
 	$(call Install/FlabBackend,$(1),dns ddns,dns ddns)
 endef
 
 define Package/flab-ui-mod-routing/install
-	$(call Install/FlabFrontend,$(1),routing,bgp.css,routing)
+	$(call Install/FlabFrontend,$(1),routing,routing)
 	$(call Install/FlabBackend,$(1),routing bgp,routing bgp)
 endef
 
 define Package/flab-ui-mod-traffic/install
-	$(call Install/FlabFrontend,$(1),traffic,traffic.css,traffic)
+	$(call Install/FlabFrontend,$(1),traffic,traffic)
 	$(call Install/FlabBackend,$(1),traffic,traffic)
 endef
 
 define Package/flab-ui-mod-toolbox/install
-	$(call Install/FlabFrontend,$(1),toolbox,toolbox.css,toolbox)
+	$(call Install/FlabFrontend,$(1),toolbox,toolbox)
 	$(call Install/FlabBackend,$(1),diag,diag)
 endef
 
 define Package/flab-ui-mod-services/install
-	$(call Install/FlabFrontend,$(1),services,services.css,services)
+	$(call Install/FlabFrontend,$(1),services,services)
 	$(call Install/FlabBackend,$(1),services,services)
 endef
 
 define Package/flab-ui-mod-logs/install
-	$(call Install/FlabFrontend,$(1),logs,logs.css,logs)
+	$(call Install/FlabFrontend,$(1),logs,logs)
 	$(call Install/FlabBackend,$(1),logs,logs)
 endef
 
 define Package/flab-ui-mod-asterisk/install
-	$(call Install/FlabFrontend,$(1),asterisk,asterisk.css drawer.css,asterisk)
+	$(call Install/FlabFrontend,$(1),asterisk,asterisk)
 	$(call Install/FlabBackend,$(1),asterisk,asterisk)
 endef
 
