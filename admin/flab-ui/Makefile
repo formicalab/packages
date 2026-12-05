@@ -7,12 +7,12 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=flab-ui
-PKG_VERSION:=0.2.3
+PKG_VERSION:=0.2.8
 PKG_RELEASE:=1
 
-PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
-PKG_SOURCE_URL:=https://codeload.github.com/formicalab/flab-ui/tar.gz/v$(PKG_VERSION)?
-PKG_HASH:=74d90f494b11b38cb4b355fad57892f15aaff13a1a7e2ebf7e73465a36e0fcc9
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
+PKG_SOURCE_URL:=https://github.com/formicalab/flab-ui/releases/download/v$(PKG_VERSION)
+PKG_HASH:=74c6e64be945c0001bc95442e490b5f52c57c8ad52f645b3150d831894f40c96
 
 PKG_MAINTAINER:=Marcello Formica <formicalab@live.it>
 PKG_LICENSE:=MIT
@@ -30,8 +30,8 @@ endef
 define Package/flab-ui-base
   $(Package/flab-ui/Default)
   TITLE:=Flab UI base shell and system status
-  DEPENDS:=+rpcd +rpcd-mod-ucode +ucode +ucode-mod-fs +ucode-mod-ubus \
-	+ucode-mod-uci +ucode-mod-uloop +uhttpd +uhttpd-mod-ubus
+  DEPENDS:=+rpcd +rpcd-mod-ucode +ucode +ucode-mod-fs +ucode-mod-log \
+	+ucode-mod-ubus +ucode-mod-uci +ucode-mod-uloop +uhttpd +uhttpd-mod-ubus
 endef
 
 define Package/flab-ui-base/description
@@ -53,7 +53,7 @@ endef
 define Package/flab-ui-mod-wireless
   $(Package/flab-ui/Default)
   TITLE:=Flab UI wireless module
-  DEPENDS:=+flab-ui-base
+  DEPENDS:=+flab-ui-base +flab-ui-mod-network
 endef
 
 define Package/flab-ui-mod-wireless/description
@@ -83,7 +83,7 @@ endef
 define Package/flab-ui-mod-dhcp
   $(Package/flab-ui/Default)
   TITLE:=Flab UI DHCP module
-  DEPENDS:=+flab-ui-base
+  DEPENDS:=+flab-ui-base +flab-ui-mod-network +rpcd-mod-file
 endef
 
 define Package/flab-ui-mod-dhcp/description
@@ -103,7 +103,7 @@ endef
 define Package/flab-ui-mod-routing
   $(Package/flab-ui/Default)
   TITLE:=Flab UI routing module
-  DEPENDS:=+flab-ui-base
+  DEPENDS:=+flab-ui-base +flab-ui-mod-network
 endef
 
 define Package/flab-ui-mod-routing/description
@@ -180,7 +180,7 @@ endef
 # Installing or removing a backend package changes what rpcd should serve.
 define Package/flab-ui/restart
 #!/bin/sh
-[ -n "$${IPKG_INSTROOT}" ] || /etc/init.d/rpcd restart
+[ -n "$${IPKG_INSTROOT}" ] || [ ! -S /var/run/ubus/ubus.sock ] || /etc/init.d/rpcd restart
 exit 0
 endef
 

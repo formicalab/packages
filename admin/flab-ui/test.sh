@@ -14,9 +14,15 @@ acl_pair() {
 
 case "$1" in
 flab-ui-base)
-	for f in /www/flab/index.html /www/flab/js/core/ubus.js \
-		/usr/share/ucode/flab/util.uc /usr/share/ucode/flab/exec.uc; do
+	for f in /www/flab/index.html /www/flab/css/app.css /www/flab/js/main.js \
+		/www/flab/js/core/ubus.js /www/flab/LICENSE \
+		/usr/share/rpcd/acl.d/flab-base.json \
+		/usr/share/rpcd/acl.d/flab-settings.json; do
 		[ -s "$f" ] || { echo "missing $f" >&2; exit 1; }
+	done
+	for lib in util exec vici jobs worker diag-jobs diag-validation; do
+		[ -s "/usr/share/ucode/flab/$lib.uc" ] || { echo "missing $lib.uc" >&2; exit 1; }
+		ucode -e "import * as m from 'flab.$lib'; exit(type(m) == 'object' ? 0 : 1);" || exit 1
 	done
 	compile /usr/share/rpcd/ucode/flab.system.uc
 	compile /usr/share/rpcd/ucode/flab.sensors.uc
@@ -25,6 +31,7 @@ flab-ui-base)
 	;;
 flab-ui-mod-network)
 	[ -s /www/flab/modules/network.json ] || exit 1
+	[ -s /usr/share/rpcd/acl.d/flab-vlan.json ] || exit 1
 	compile /usr/share/rpcd/ucode/flab.network.uc
 	acl_pair /usr/share/rpcd/ucode/flab.network.uc
 	;;
@@ -80,7 +87,6 @@ flab-ui-mod-toolbox)
 		/usr/share/rpcd/acl.d/flab-diag.json; do
 		[ -s "$f" ] || { echo "missing $f" >&2; exit 1; }
 	done
-
 	compile /usr/share/rpcd/ucode/flab.diag.uc
 	acl_pair /usr/share/rpcd/ucode/flab.diag.uc
 	;;
@@ -103,5 +109,9 @@ flab-ui)
 	# The metapackage's dependencies provide every module.
 	ucode -e 'import { num } from "flab.util"; print("flab.util ", num("7"), "\n");' |
 		grep 'flab.util 7'
+	;;
+*)
+	echo "Untested package: $1" >&2
+	exit 1
 	;;
 esac
