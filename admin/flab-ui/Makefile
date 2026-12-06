@@ -7,12 +7,12 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=flab-ui
-PKG_VERSION:=0.2.8
+PKG_VERSION:=0.2.10
 PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=https://github.com/formicalab/flab-ui/releases/download/v$(PKG_VERSION)
-PKG_HASH:=74c6e64be945c0001bc95442e490b5f52c57c8ad52f645b3150d831894f40c96
+PKG_HASH:=c55e7fbdc7d44a6beed6001a7b1d6a15dc91cdeb9100458946e8fa0fb53d5143
 
 PKG_MAINTAINER:=Marcello Formica <formicalab@live.it>
 PKG_LICENSE:=MIT
@@ -161,6 +161,16 @@ endef
 
 define Package/flab-ui-mod-logs/description
   System and kernel logs with filtering and secret redaction.
+endef
+
+define Package/flab-ui-i18n-it
+  $(Package/flab-ui/Default)
+  TITLE:=Flab UI Italian (it-IT) translation
+  DEPENDS:=+flab-ui-base
+endef
+
+define Package/flab-ui-i18n-it/description
+  Italian (it-IT) language pack for flab-ui and its optional modules.
 endef
 
 define Package/flab-ui
@@ -312,6 +322,11 @@ define Package/flab-ui-mod-asterisk/install
 	$(call Install/FlabBackend,$(1),asterisk,asterisk)
 endef
 
+define Package/flab-ui-i18n-it/install
+	$(INSTALL_DIR) $(1)/www/flab/i18n
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/www/i18n/it-IT.json $(1)/www/flab/i18n/
+endef
+
 define Package/flab-ui/install
 	$(INSTALL_DIR) $(1)/usr/share/flab-ui
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/LICENSE $(1)/usr/share/flab-ui/FULL
@@ -330,4 +345,5 @@ $(eval $(call BuildPackage,flab-ui-mod-toolbox))
 $(eval $(call BuildPackage,flab-ui-mod-services))
 $(eval $(call BuildPackage,flab-ui-mod-logs))
 $(eval $(call BuildPackage,flab-ui-mod-asterisk))
+$(eval $(call BuildPackage,flab-ui-i18n-it))
 $(eval $(call BuildPackage,flab-ui))
