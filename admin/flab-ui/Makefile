@@ -7,12 +7,12 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=flab-ui
-PKG_VERSION:=0.2.15
+PKG_VERSION:=0.2.18
 PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=https://github.com/formicalab/flab-ui/releases/download/v$(PKG_VERSION)
-PKG_HASH:=344288e2f9122843ecda2939ebe1bf4c93199935a394c86c0992c5e7e04e3b5a
+PKG_HASH:=286e2baef168b93b0ced6a03e25e898d9fd35261e04e8f1f033ddf09bb2411d8
 
 PKG_MAINTAINER:=Marcello Formica <formicalab@live.it>
 PKG_LICENSE:=MIT
