@@ -7,12 +7,12 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=flab-ui
-PKG_VERSION:=0.2.18
+PKG_VERSION:=0.2.19
 PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=https://github.com/formicalab/flab-ui/releases/download/v$(PKG_VERSION)
-PKG_HASH:=286e2baef168b93b0ced6a03e25e898d9fd35261e04e8f1f033ddf09bb2411d8
+PKG_HASH:=aff2ab860e2192360687660d1ef9769e48f727446816425cad0a9c22983630e9
 
 PKG_MAINTAINER:=Marcello Formica <formicalab@live.it>
 PKG_LICENSE:=MIT
@@ -122,6 +122,26 @@ define Package/flab-ui-mod-asterisk/description
   PJSIP installed to show anything.
 endef
 
+define Package/flab-ui-mod-ups
+  $(Package/flab-ui/Default)
+  TITLE:=Flab UI UPS module
+  DEPENDS:=+flab-ui-base
+endef
+
+define Package/flab-ui-mod-ups/description
+  Network UPS Tools (NUT) monitoring and safe diagnostic commands for flab-ui.
+endef
+
+define Package/flab-ui-mod-metrics
+  $(Package/flab-ui/Default)
+  TITLE:=Flab UI metrics module
+  DEPENDS:=+flab-ui-base
+endef
+
+define Package/flab-ui-mod-metrics/description
+  Historical collectd RRD telemetry charts for flab-ui.
+endef
+
 define Package/flab-ui-mod-traffic
   $(Package/flab-ui/Default)
   TITLE:=Flab UI traffic module
@@ -179,7 +199,8 @@ define Package/flab-ui
   DEPENDS:=+flab-ui-base +flab-ui-mod-network +flab-ui-mod-wireless \
 	+flab-ui-mod-firewall +flab-ui-mod-vpn +flab-ui-mod-dhcp +flab-ui-mod-dns \
 	+flab-ui-mod-routing +flab-ui-mod-traffic +flab-ui-mod-toolbox \
-	+flab-ui-mod-services +flab-ui-mod-logs +flab-ui-mod-asterisk
+	+flab-ui-mod-services +flab-ui-mod-logs +flab-ui-mod-asterisk \
+	+flab-ui-mod-ups +flab-ui-mod-metrics
 endef
 
 define Package/flab-ui/description
@@ -220,6 +241,10 @@ Package/flab-ui-mod-logs/postinst = $(Package/flab-ui/restart)
 Package/flab-ui-mod-logs/postrm = $(Package/flab-ui/restart)
 Package/flab-ui-mod-asterisk/postinst = $(Package/flab-ui/restart)
 Package/flab-ui-mod-asterisk/postrm = $(Package/flab-ui/restart)
+Package/flab-ui-mod-ups/postinst = $(Package/flab-ui/restart)
+Package/flab-ui-mod-ups/postrm = $(Package/flab-ui/restart)
+Package/flab-ui-mod-metrics/postinst = $(Package/flab-ui/restart)
+Package/flab-ui-mod-metrics/postrm = $(Package/flab-ui/restart)
 
 define Build/Compile
 endef
@@ -246,6 +271,7 @@ define Package/flab-ui-base/install
 		./files/usr/share/rpcd/acl.d/flab-system.json \
 		./files/usr/share/rpcd/acl.d/flab-sensors.json \
 		./files/usr/share/rpcd/acl.d/flab-settings.json \
+		./files/usr/share/rpcd/acl.d/flab-acme.json \
 		$(1)/usr/share/rpcd/acl.d/
 endef
 
@@ -322,6 +348,16 @@ define Package/flab-ui-mod-asterisk/install
 	$(call Install/FlabBackend,$(1),asterisk,asterisk)
 endef
 
+define Package/flab-ui-mod-ups/install
+	$(call Install/FlabFrontend,$(1),ups,ups)
+	$(call Install/FlabBackend,$(1),ups,ups)
+endef
+
+define Package/flab-ui-mod-metrics/install
+	$(call Install/FlabFrontend,$(1),metrics,metrics)
+	$(call Install/FlabBackend,$(1),metrics,metrics)
+endef
+
 define Package/flab-ui-i18n-it/install
 	$(INSTALL_DIR) $(1)/www/flab/i18n
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/www/i18n/it-IT.json $(1)/www/flab/i18n/
@@ -345,5 +381,7 @@ $(eval $(call BuildPackage,flab-ui-mod-toolbox))
 $(eval $(call BuildPackage,flab-ui-mod-services))
 $(eval $(call BuildPackage,flab-ui-mod-logs))
 $(eval $(call BuildPackage,flab-ui-mod-asterisk))
+$(eval $(call BuildPackage,flab-ui-mod-ups))
+$(eval $(call BuildPackage,flab-ui-mod-metrics))
 $(eval $(call BuildPackage,flab-ui-i18n-it))
 $(eval $(call BuildPackage,flab-ui))
