@@ -7,12 +7,12 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=flab-ui
-PKG_VERSION:=0.2.19
+PKG_VERSION:=0.2.23
 PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=https://github.com/formicalab/flab-ui/releases/download/v$(PKG_VERSION)
-PKG_HASH:=aff2ab860e2192360687660d1ef9769e48f727446816425cad0a9c22983630e9
+PKG_HASH:=2c612fd9c16d0d52b71f31803e8e46dd9d6c6e743607d36c0b866c798aec0c92
 
 PKG_MAINTAINER:=Marcello Formica <formicalab@live.it>
 PKG_LICENSE:=MIT
@@ -132,6 +132,28 @@ define Package/flab-ui-mod-ups/description
   Network UPS Tools (NUT) monitoring and safe diagnostic commands for flab-ui.
 endef
 
+define Package/flab-ui-mod-cloudflared
+  $(Package/flab-ui/Default)
+  TITLE:=Flab UI Cloudflare Tunnel module
+  DEPENDS:=+flab-ui-base
+endef
+
+define Package/flab-ui-mod-cloudflared/description
+  Cloudflare Tunnel (cloudflared) status, topology diagram, logs and write-only
+  UCI configuration for flab-ui.
+endef
+
+define Package/flab-ui-mod-squid
+  $(Package/flab-ui/Default)
+  TITLE:=Flab UI Squid proxy module
+  DEPENDS:=+flab-ui-base
+endef
+
+define Package/flab-ui-mod-squid/description
+  Squid HTTP proxy status, active clients, UCI settings and syntax-validated
+  squid.conf editor for flab-ui.
+endef
+
 define Package/flab-ui-mod-metrics
   $(Package/flab-ui/Default)
   TITLE:=Flab UI metrics module
@@ -200,7 +222,8 @@ define Package/flab-ui
 	+flab-ui-mod-firewall +flab-ui-mod-vpn +flab-ui-mod-dhcp +flab-ui-mod-dns \
 	+flab-ui-mod-routing +flab-ui-mod-traffic +flab-ui-mod-toolbox \
 	+flab-ui-mod-services +flab-ui-mod-logs +flab-ui-mod-asterisk \
-	+flab-ui-mod-ups +flab-ui-mod-metrics
+	+flab-ui-mod-ups +flab-ui-mod-cloudflared +flab-ui-mod-squid \
+	+flab-ui-mod-metrics
 endef
 
 define Package/flab-ui/description
@@ -243,6 +266,10 @@ Package/flab-ui-mod-asterisk/postinst = $(Package/flab-ui/restart)
 Package/flab-ui-mod-asterisk/postrm = $(Package/flab-ui/restart)
 Package/flab-ui-mod-ups/postinst = $(Package/flab-ui/restart)
 Package/flab-ui-mod-ups/postrm = $(Package/flab-ui/restart)
+Package/flab-ui-mod-cloudflared/postinst = $(Package/flab-ui/restart)
+Package/flab-ui-mod-cloudflared/postrm = $(Package/flab-ui/restart)
+Package/flab-ui-mod-squid/postinst = $(Package/flab-ui/restart)
+Package/flab-ui-mod-squid/postrm = $(Package/flab-ui/restart)
 Package/flab-ui-mod-metrics/postinst = $(Package/flab-ui/restart)
 Package/flab-ui-mod-metrics/postrm = $(Package/flab-ui/restart)
 
@@ -353,6 +380,16 @@ define Package/flab-ui-mod-ups/install
 	$(call Install/FlabBackend,$(1),ups,ups)
 endef
 
+define Package/flab-ui-mod-cloudflared/install
+	$(call Install/FlabFrontend,$(1),cloudflared,cloudflared)
+	$(call Install/FlabBackend,$(1),cloudflared,cloudflared)
+endef
+
+define Package/flab-ui-mod-squid/install
+	$(call Install/FlabFrontend,$(1),squid,squid)
+	$(call Install/FlabBackend,$(1),squid,squid)
+endef
+
 define Package/flab-ui-mod-metrics/install
 	$(call Install/FlabFrontend,$(1),metrics,metrics)
 	$(call Install/FlabBackend,$(1),metrics,metrics)
@@ -382,6 +419,8 @@ $(eval $(call BuildPackage,flab-ui-mod-services))
 $(eval $(call BuildPackage,flab-ui-mod-logs))
 $(eval $(call BuildPackage,flab-ui-mod-asterisk))
 $(eval $(call BuildPackage,flab-ui-mod-ups))
+$(eval $(call BuildPackage,flab-ui-mod-cloudflared))
+$(eval $(call BuildPackage,flab-ui-mod-squid))
 $(eval $(call BuildPackage,flab-ui-mod-metrics))
 $(eval $(call BuildPackage,flab-ui-i18n-it))
 $(eval $(call BuildPackage,flab-ui))
