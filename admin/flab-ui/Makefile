@@ -7,12 +7,12 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=flab-ui
-PKG_VERSION:=0.2.23
+PKG_VERSION:=0.2.31
 PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz
 PKG_SOURCE_URL:=https://github.com/formicalab/flab-ui/releases/download/v$(PKG_VERSION)
-PKG_HASH:=2c612fd9c16d0d52b71f31803e8e46dd9d6c6e743607d36c0b866c798aec0c92
+PKG_HASH:=c8981bbb7e2eaae0c1089811ba7da3e9bb2e746a8e9cfe4b954d0b981462ab55
 
 PKG_MAINTAINER:=Marcello Formica <formicalab@live.it>
 PKG_LICENSE:=MIT
@@ -292,6 +292,8 @@ define Package/flab-ui-base/install
 	$(INSTALL_DIR) $(1)/usr/share/rpcd/ucode $(1)/usr/share/ucode/flab \
 		$(1)/usr/share/rpcd/acl.d
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/rpcd/ucode/flab.system.uc \
+		$(PKG_BUILD_DIR)/rpcd/ucode/flab.backup.uc \
+		$(PKG_BUILD_DIR)/rpcd/ucode/flab.certs.uc \
 		$(PKG_BUILD_DIR)/rpcd/ucode/flab.sensors.uc $(1)/usr/share/rpcd/ucode/
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/rpcd/lib/flab/*.uc $(1)/usr/share/ucode/flab/
 	$(INSTALL_DATA) ./files/usr/share/rpcd/acl.d/flab-base.json \
@@ -299,6 +301,8 @@ define Package/flab-ui-base/install
 		./files/usr/share/rpcd/acl.d/flab-sensors.json \
 		./files/usr/share/rpcd/acl.d/flab-settings.json \
 		./files/usr/share/rpcd/acl.d/flab-acme.json \
+		./files/usr/share/rpcd/acl.d/flab-backup.json \
+		./files/usr/share/rpcd/acl.d/flab-certs.json \
 		$(1)/usr/share/rpcd/acl.d/
 endef
 
