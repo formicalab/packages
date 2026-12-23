@@ -4,8 +4,9 @@
     "read": {
       "ubus": {
         "system": ["board", "info"],
-        "flab.system": ["build", "modules", "storage", "certs"],
+        "flab.system": ["build", "modules", "storage", "modem", "public_address"],
         "network.interface": ["dump"],
+        "network.device": ["status"],
         "service": ["list"],
         "session": ["access", "destroy"]
       }
